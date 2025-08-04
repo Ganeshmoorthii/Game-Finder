@@ -3,27 +3,30 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
+import { View } from 'react-native';
 
-import { useColorScheme } from '@/hooks/useColorScheme';
+import CustomHeader from '@/components/CustomHeader';
+import { useColorScheme } from 'react-native'; // 👈 system theme
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
+  const systemTheme = useColorScheme(); // 'dark' or 'light'
+
   const [loaded] = useFonts({
     SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
   });
 
-  if (!loaded) {
-    // Async font loading only occurs in development.
-    return null;
-  }
+  if (!loaded) return null;
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="+not-found" />
-      </Stack>
-      <StatusBar style="auto" />
+    <ThemeProvider value={systemTheme === 'dark' ? DarkTheme : DefaultTheme}>
+      <View style={{ flex: 1, backgroundColor: systemTheme === 'dark' ? '#000' : '#fff' }}>
+        <CustomHeader theme={systemTheme === 'dark' ? 'dark' : 'light'} />
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="+not-found" />
+        </Stack>
+        <StatusBar style={systemTheme === 'dark' ? 'light' : 'dark'} />
+      </View>
     </ThemeProvider>
   );
 }
